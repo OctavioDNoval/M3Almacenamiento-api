@@ -8,6 +8,8 @@ public record PagoMcp(
         UUID idCliente,
         String cliente,
         BigDecimal monto,
-        LocalDate fecha
+        LocalDate fecha,
+        UUID idPago,
+        boolean anulado
 ) {
 }

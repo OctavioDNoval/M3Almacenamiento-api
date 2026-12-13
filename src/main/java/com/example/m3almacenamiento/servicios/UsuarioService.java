@@ -241,6 +241,8 @@ public class UsuarioService {
         return usuarioMapper.toResponse(usuarioActualizado);
     }
 
+    @SetAuditUser
+    @CacheEvict(value = "dashboard", allEntries = true)
     public Boolean eliminarUsuario(UUID idUsuario){
         if(usuarioRepositorio.existsByIdPublico(idUsuario)){
             Usuario usuario = usuarioRepositorio.findByIdPublico(idUsuario).orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: "+ idUsuario));

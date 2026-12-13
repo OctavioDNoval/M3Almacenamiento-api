@@ -54,4 +54,8 @@ public class Log {
 
     @CreatedDate
     private LocalDateTime fecha;
+
+    // null = hecho desde el panel, "CLAUDE" = desde el conector. Lo completa el trigger logs_origen
+    @Column(length = 20)
+    private String origen;
 }

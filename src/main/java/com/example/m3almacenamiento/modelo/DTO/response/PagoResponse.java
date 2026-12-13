@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @AllArgsConstructor
@@ -14,4 +16,6 @@ public class PagoResponse {
     private UsuarioResponse usuario;
     private BigDecimal montoPagado;
     private LocalDate fechaPago;
+    private UUID idPago;
+    private LocalDateTime fechaAnulacion;
 }

@@ -39,6 +39,8 @@ class RemitoServiceManualTest {
     @Mock UsuarioRepositorio usuarioRepositorio;
     @Mock BauleraRepositorio bauleraRepositorio;
     @Mock EmailService emailService;
+    @Mock com.example.m3almacenamiento.repositorios.LogRepositorio logRepositorio;
+    @Mock org.springframework.data.domain.AuditorAware<String> auditorAware;
     @Mock com.example.m3almacenamiento.modelo.DTO.mapeo.RemitoMapper remitoMapper;
 
     @InjectMocks RemitoService service;

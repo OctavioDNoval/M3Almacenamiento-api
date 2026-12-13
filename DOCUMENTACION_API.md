@@ -451,6 +451,10 @@ Los pagos no se crean acá: se registran con `PATCH /users/admin/reducirDeuda/{i
 - **Query params:** `pagina`, `tamanio`, `direction` y `filter` (nombre o email del cliente); `sortBy` (default `idPago`; también `montoPagado`, `fechaPago`, `nombreUsuario`)
 - **Response:** `PaginacionResponse<PagoResponse>`
 
+### `PATCH /pagos/admin/anular/{idPago}`
+
+Anula un pago mal cargado: guarda `fechaAnulacion` y vuelve a sumar el monto a la deuda del cliente. El pago no se borra, pero deja de contar en totales y en el PDF. Responde el pago actualizado; si ya estaba anulado, 400. No se puede deshacer.
+
 ### `GET /pagos/pdf/descargar/{idUsuario}`
 
 Historial de pagos del cliente en PDF.
@@ -494,7 +498,7 @@ Arma un remito con los datos recibidos y devuelve el PDF. Solo lo guarda si `gua
 
 `POST /mcp` es un servidor MCP (Streamable HTTP, sin sesiones) que se carga en Claude como conector personalizado. Se autentica con `Authorization: Bearer m3_...`, la clave personal de cada administrador. Sin clave válida responde 401. Si el administrador se da de baja o deja de ser `ADMIN`, la clave deja de funcionar.
 
-Herramientas, todas de solo lectura:
+Consultas:
 
 | Herramienta | Qué hace |
 |---|---|
@@ -507,6 +511,23 @@ Herramientas, todas de solo lectura:
 | `resumen_general` | Totales del negocio y cobrado en el mes |
 
 Los listados devuelven 25 resultados por página.
+
+Cambios. Las `preparar_*` no guardan nada: devuelven resumen, detalle, avisos y un `codigo`. Solo `confirmar_operacion` ejecuta.
+
+| Herramienta | Qué prepara | Avisa o rechaza |
+|---|---|---|
+| `preparar_pago` | Registrar un pago | Avisa si hoy ya hay un pago igual o si supera la deuda. Solo pesos enteros |
+| `preparar_anulacion_pago` | Anular un pago | Rechaza si ya está anulado |
+| `preparar_cliente_nuevo` | Alta de cliente | Avisa nombres parecidos; rechaza DNI o email repetidos |
+| `preparar_asignacion_bauleras` | Asignar una o más bauleras | Avisa reservadas; rechaza ocupadas, en mantenimiento o cliente inactivo |
+| `preparar_liberacion_baulera` | Liberar una baulera | Avisa si el cliente debe |
+| `preparar_baja_cliente` | Dar de baja y liberar sus bauleras | Avisa si debe; rechaza usuarios del panel |
+| `preparar_remito` | Remito manual (siempre se guarda) | Avisa si ya hay uno de ese mes |
+| `confirmar_operacion` | Ejecuta lo preparado | Ver abajo |
+
+El código vence a los 15 minutos, es de quien lo pidió y vive en memoria. Al confirmar se recalcula la vista previa: si algo cambió, no ejecuta. Repetir un código ya usado devuelve el mismo resultado sin duplicar el cambio.
+
+**Auditoría:** el registro queda a nombre del dueño de la clave y con `origen = "CLAUDE"` en `logs` (`null` si se hizo desde el panel). Lo completa el trigger `logs_origen` con la variable de sesión `@origen_actual`, que pone y limpia `MarcaClaude`.
 
 ### `GET /mcp-claves/admin/mia`
 

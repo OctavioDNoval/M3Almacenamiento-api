@@ -40,6 +40,11 @@ public class PagoController {
         return ResponseEntity.ok(paginaResponse);
     }
 
+    @PatchMapping("/admin/anular/{idPago}")
+    public ResponseEntity<PagoResponse> anular(@PathVariable UUID idPago) {
+        return ResponseEntity.ok(pagoService.anular(idPago));
+    }
+
     @GetMapping("/pdf/descargar/{idUsuario}")
     public ResponseEntity<byte[]> descargarPdfPagos(@PathVariable UUID idUsuario) throws Exception {
         List<PagoResponse> pagos = pagoService.obtenerPorUsuario(idUsuario);

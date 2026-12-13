@@ -1,13 +1,10 @@
 package com.example.m3almacenamiento.mcp;
 
-import com.example.m3almacenamiento.excepciones.IllegalInputValues;
-import com.example.m3almacenamiento.excepciones.ResourceNotFoundException;
 import com.example.m3almacenamiento.modelo.DTO.mcp.*;
 import com.example.m3almacenamiento.modelo.enumerados.ESTADO_BAULERA;
 import com.example.m3almacenamiento.modelo.enumerados.ESTADO_USUARIO;
 import com.example.m3almacenamiento.servicios.ConsultaMcpService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpTool.McpAnnotations;
 import org.springframework.ai.mcp.annotation.McpToolParam;
@@ -22,7 +19,6 @@ import java.util.function.Supplier;
  */
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class HerramientasConsultaMcp {
     private static final String PAGINA = "Número de página, desde 1. Si se omite, la primera";
 
@@ -72,8 +68,8 @@ public class HerramientasConsultaMcp {
     }
 
     @McpTool(name = "listar_pagos", title = "Listar pagos",
-            description = "Pagos recibidos, del más nuevo al más viejo, filtrando por cliente y/o fechas. "
-                    + "montoTotal es la suma de todos los pagos del filtro, no solo los de esta página. "
+            description = "Pagos recibidos, del más nuevo al más viejo, filtrando por cliente y/o fechas, con su idPago. "
+                    + "montoTotal es la suma de todos los pagos del filtro, no solo los de esta página, y no cuenta los anulados. "
                     + "Usala para saber cuánto se cobró en un período.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     public PagosMcp listarPagos(
@@ -105,15 +101,7 @@ public class HerramientasConsultaMcp {
         return ejecutar(consultas::resumen);
     }
 
-    // Spring AI le manda a Claude el mensaje de la excepción: solo dejamos pasar los que escribimos nosotros
-    private <T> T ejecutar(Supplier<T> consulta) {
-        try {
-            return consulta.get();
-        } catch (IllegalInputValues | ResourceNotFoundException e) {
-            throw e;
-        } catch (RuntimeException e) {
-            log.error("Error en una consulta del conector de Claude", e);
-            throw new IllegalStateException("El sistema no pudo completar la consulta. Probá de nuevo en un rato");
-        }
+    private static <T> T ejecutar(Supplier<T> consulta) {
+        return Respuesta.ejecutar("El sistema no pudo completar la consulta. Probá de nuevo en un rato", consulta);
     }
 }

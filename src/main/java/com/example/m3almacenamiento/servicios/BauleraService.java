@@ -270,6 +270,7 @@ public class BauleraService {
 
     @SetAuditUser
     @PreAuthorize("hasRole('ADMIN')")
+    @CacheEvict(value = "dashboard", allEntries = true)
     public BauleraResponse desasignarBaulera(UUID idBaulera){
         Baulera b = bauleraRepositorio.findByIdPublico(idBaulera)
                 .orElseThrow(()-> new RuntimeException("Baulera no encontrada"));

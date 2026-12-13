@@ -122,7 +122,7 @@ public class ConsultaMcpService {
                 bauleras.getValorMensualTotalOcupadas());
     }
 
-    private Usuario buscarUsuario(String idCliente) {
+    public Usuario buscarUsuario(String idCliente) {
         UUID id = idOpcional(idCliente);
         if (id == null) {
             throw new IllegalInputValues("Falta idCliente. Buscalo con buscar_clientes");
@@ -206,7 +206,8 @@ public class ConsultaMcpService {
     }
 
     private PagoMcp aPago(Pago p) {
-        return new PagoMcp(p.getUsuario().getIdPublico(), p.getUsuario().getNombreCompleto(), p.getMontoPagado(), p.getFechaPago());
+        return new PagoMcp(p.getUsuario().getIdPublico(), p.getUsuario().getNombreCompleto(), p.getMontoPagado(), p.getFechaPago(),
+                p.getIdPublico(), p.getFechaAnulacion() != null);
     }
 
     private RemitoMcp aRemito(Remito r) {

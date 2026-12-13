@@ -21,4 +21,5 @@ public class LogResponse {
     private String valoresNuevos;
     private String descripcion;
     private LocalDateTime fecha;
+    private String origen;
 }

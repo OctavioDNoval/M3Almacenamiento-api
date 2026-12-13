@@ -23,6 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.example.m3almacenamiento.modelo.entidad.Log;
+import com.example.m3almacenamiento.repositorios.LogRepositorio;
+import org.springframework.data.domain.AuditorAware;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
@@ -41,6 +45,8 @@ public class RemitoService {
     private final EmailService emailService;
     private final RemitoMapper remitoMapper;
     private final BauleraRepositorio bauleraRepositorio;
+    private final LogRepositorio logRepositorio;
+    private final AuditorAware<String> auditorAware;
 
     public PaginacionResponse<RemitoResponse> obtenerTodosPaginados(Integer pagina, Integer tamanio, String sortBy, String direction){
         Sort sort =  buildSort(sortBy, direction);
@@ -182,7 +188,24 @@ public class RemitoService {
         remito.setDeudaAnterior(deudaAnterior);
         remito.setBaulerasString(String.join(",", bauleras));
 
-        return request.isGuardar() ? remitoRepositorio.save(remito) : remito;
+        if (!request.isGuardar()) {
+            return remito;
+        }
+        Remito guardado = remitoRepositorio.save(remito);
+        auditarRemitoManual(guardado);
+        return guardado;
+    }
+
+    // La tabla remitos no tiene triggers de auditoría
+    private void auditarRemitoManual(Remito remito){
+        logRepositorio.save(Log.builder()
+                .usuario(auditorAware.getCurrentAuditor().flatMap(usuarioRepositorio::findByEmail).orElse(null))
+                .accion("INSERT")
+                .tablaAfectada("Remito")
+                .descripcion("Remito manual de " + remito.getPeriodo() + " para " + remito.getUsuario().getNombreCompleto())
+                .valoresNuevos("Importe: " + remito.getImporteTotal() + ", Deuda anterior: " + remito.getDeudaAnterior()
+                        + ", Bauleras: " + remito.getBaulerasString().replace(",", " "))
+                .build());
     }
 
     private YearMonth parsearPeriodo(String periodo){

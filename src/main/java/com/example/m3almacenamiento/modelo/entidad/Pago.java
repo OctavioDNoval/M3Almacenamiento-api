@@ -12,6 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import java.math.BigDecimal;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -41,4 +42,8 @@ public class Pago {
 
     @Builder.Default
     private LocalDate fechaPago=LocalDate.now();
+
+    // null = pago vigente. Un pago anulado no se borra, pero no cuenta en ningún total
+    @Column(name = "fecha_anulacion")
+    private LocalDateTime fechaAnulacion;
 }
