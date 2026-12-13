@@ -87,11 +87,12 @@ public class HerramientasOperacionMcp {
 
     @McpTool(name = "preparar_remito", title = "Preparar un remito",
             description = "Prepara un remito manual, por ejemplo para cobrar parte de un mes a alguien que entró a mitad de mes. "
-                    + "Preguntá siempre el monto: no calcules la proporción por tu cuenta. El remito no cambia la deuda." + NO_GUARDA,
+                    + "Preguntá siempre el monto: no calcules la proporción por tu cuenta. Si el cliente no tiene bauleras, preguntá cuáles van "
+                    + "en la misma pregunta. El remito no cambia la deuda." + NO_GUARDA,
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     public VistaPreviaMcp prepararRemito(
             @McpToolParam(description = ID_CLIENTE) String idCliente,
-            @McpToolParam(description = "Mes del remito, yyyy-MM") String mes,
+            @McpToolParam(description = "Mes del remito, yyyy-MM. Si no lo dicen, el mes actual") String mes,
             @McpToolParam(description = "Importe del mes en pesos, sin la deuda anterior") BigDecimal montoMes,
             @McpToolParam(required = false, description = "Números de las bauleras. Si se omite, todas las del cliente") List<String> bauleras,
             @McpToolParam(required = false, description = "Deuda anterior a incluir. Si se omite, la deuda actual del cliente. 0 para no incluirla") BigDecimal deudaAnterior) {

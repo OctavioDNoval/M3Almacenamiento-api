@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -243,6 +244,7 @@ public class OperacionMcpService {
             if (remitoRepositorio.buscarParaMcp(cliente.getIdPublico(), nombreMes, PageRequest.of(0, 1)).getTotalElements() > 0) {
                 avisos.add("Este cliente ya tiene un remito de " + nombreMes + ". Preguntá si quiere hacer otro");
             }
+            pedidas.forEach(numero -> avisoBauleraAjena(cliente, baulera(numero)).ifPresent(avisos::add));
             return new Vista("Crear el remito de " + nombreMes + " de " + cliente.getNombreCompleto(),
                     List.of(identidad(cliente),
                             "Incluye " + bauleras(incluidas),
@@ -272,6 +274,17 @@ public class OperacionMcpService {
             throw new IllegalInputValues(cliente.getNombreCompleto() + " no tiene bauleras. Preguntá cuáles van en el remito");
         }
         return propias;
+    }
+
+    /** Un remito puede llevar bauleras que no son del cliente, pero la persona tiene que saberlo antes de confirmar. */
+    private static Optional<String> avisoBauleraAjena(Usuario cliente, Baulera baulera) {
+        Usuario dueno = baulera.getUsuarioAsignado();
+        if (dueno != null && Objects.equals(dueno.getIdPublico(), cliente.getIdPublico())) {
+            return Optional.empty();
+        }
+        return Optional.of("La baulera " + baulera.getNroBaulera() + " no es de " + cliente.getNombreCompleto() + ": "
+                + (dueno == null ? "no la tiene nadie" : "es de " + dueno.getNombreCompleto())
+                + ". Preguntá si va igual en el remito");
     }
 
     private Baulera baulera(String numero) {

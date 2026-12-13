@@ -162,4 +162,17 @@ class OperacionMcpServiceTest {
         assertThat(pedido.getValue().isGuardar()).isTrue();
         assertThat(pedido.getValue().getBauleras()).containsExactly("12");
     }
+
+    @Test
+    void remitoAvisaLasBaulerasQueNoSonDelCliente() {
+        when(remitoRepositorio.buscarParaMcp(any(), any(), any())).thenReturn(Page.empty());
+        baulera("7", ESTADO_BAULERA.disponible, null);
+        baulera("9", ESTADO_BAULERA.ocupada, Usuario.builder().nombreCompleto("Beto").build());
+
+        Vista vista = service.remito(ID, "2026-12", new BigDecimal("20000"), List.of("12", "7", "9"), null).vista().get();
+
+        assertThat(vista.avisos()).containsExactly(
+                "La baulera 7 no es de Ana: no la tiene nadie. Preguntá si va igual en el remito",
+                "La baulera 9 no es de Ana: es de Beto. Preguntá si va igual en el remito");
+    }
 }
