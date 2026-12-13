@@ -47,4 +47,20 @@ public interface BauleraRepositorio extends JpaRepository<Baulera, Long> {
     boolean existsByIdPublico(UUID idPublico);
 
     List<Baulera> findByUsuarioAsignado_IdPublico(UUID usuarioAsignadoIdPublico);
+
+    @Query("SELECT b FROM Baulera b LEFT JOIN b.tipoBaulera t WHERE " +
+            "(:numero IS NULL OR b.nroBaulera = :numero) AND " +
+            "(:tipo IS NULL OR LOWER(t.tipoBauleraNombre) LIKE LOWER(CONCAT('%', :tipo, '%'))) AND " +
+            "(:estado IS NULL OR b.estadoBaulera = :estado) " +
+            "ORDER BY CAST(b.nroBaulera AS integer), b.nroBaulera")
+    Page<Baulera> buscarParaMcp(@Param("numero") String numero,
+                                @Param("tipo") String tipo,
+                                @Param("estado") ESTADO_BAULERA estado,
+                                Pageable pageable);
+
+    long countByTipoBaulera_IdTipoBaulera(Long idTipoBaulera);
+
+    long countByTipoBaulera_IdTipoBauleraAndEstadoBaulera(Long idTipoBaulera, ESTADO_BAULERA estado);
+
+    long countByEstadoBaulera(ESTADO_BAULERA estado);
 }

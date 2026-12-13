@@ -1,10 +1,12 @@
 package com.example.m3almacenamiento.configuracion;
 
 import com.example.m3almacenamiento.controladores.BauleraController;
+import com.example.m3almacenamiento.controladores.ClaveMcpController;
 import com.example.m3almacenamiento.controladores.PagoController;
 import com.example.m3almacenamiento.controladores.TipoBauleraController;
 import com.example.m3almacenamiento.repositorios.PagoRepositorio;
 import com.example.m3almacenamiento.servicios.BauleraService;
+import com.example.m3almacenamiento.servicios.ClaveMcpService;
 import com.example.m3almacenamiento.servicios.CustomUserDetailsService;
 import com.example.m3almacenamiento.servicios.PagoService;
 import com.example.m3almacenamiento.servicios.PdfGeneratorService;
@@ -22,8 +24,11 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,8 +37,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Verifies the URL-based authorization rules in {@link SecurityConfig}.
  * Services are mocked: only the access decision is under test.
  */
-@WebMvcTest(controllers = {BauleraController.class, TipoBauleraController.class, PagoController.class})
-@Import({SecurityConfig.class, JwtAuthFilter.class, SecurityConfigTest.NoCache.class})
+@WebMvcTest(controllers = {BauleraController.class, TipoBauleraController.class, PagoController.class,
+        ClaveMcpController.class})
+@Import({SecurityConfig.class, JwtAuthFilter.class, ClaveMcpFilter.class, SecurityConfigTest.NoCache.class})
 class SecurityConfigTest {
 
     // The app class has @EnableCaching but the MVC slice has no cache auto-config
@@ -48,6 +54,7 @@ class SecurityConfigTest {
     @Autowired private MockMvc mvc;
 
     @MockitoBean private JwtService jwtService;
+    @MockitoBean private ClaveMcpService claveMcpService;
     @MockitoBean private CustomUserDetailsService customUserDetailsService;
     @MockitoBean private BauleraService bauleraService;
     @MockitoBean private TipoBauleraService tipoBauleraService;
@@ -121,5 +128,35 @@ class SecurityConfigTest {
     @WithMockUser(roles = "ADMIN")
     void unknownPathsAreDenied() throws Exception {
         mvc.perform(get("/no-existe")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void mcpRejectsRequestsWithoutAPersonalKey() throws Exception {
+        // Not even an admin session gets in: only the personal key does
+        mvc.perform(post("/mcp")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/mcp").header("Authorization", "Bearer otra-cosa")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void mcpAcceptsAPersonalKey() throws Exception {
+        when(claveMcpService.autenticar("m3_valida")).thenReturn(Optional.of("juan@m3.local"));
+        // The MCP server is not part of this slice, so getting past security means 404
+        int codigo = mvc.perform(post("/mcp").header("Authorization", "Bearer m3_valida"))
+                .andReturn().getResponse().getStatus();
+        assertThat(codigo).isEqualTo(404);
+    }
+
+    @Test
+    void personalKeyIsUselessOutsideMcp() throws Exception {
+        when(claveMcpService.autenticar("m3_valida")).thenReturn(Optional.of("juan@m3.local"));
+        mvc.perform(get("/baulera/admin/obtenerTodos").header("Authorization", "Bearer m3_valida"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "SEMIADMIN")
+    void semiadminCannotCreateAPersonalKey() throws Exception {
+        mvc.perform(post("/mcp-claves/admin/mia")).andExpect(status().isForbidden());
     }
 }

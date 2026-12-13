@@ -1,5 +1,7 @@
 package com.example.m3almacenamiento.repositorios;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import com.example.m3almacenamiento.modelo.DTO.response.PagoResponse;
 import com.example.m3almacenamiento.modelo.entidad.Pago;
 import org.springframework.data.domain.Page;
@@ -20,4 +22,21 @@ public interface PagoRepositorio extends JpaRepository<Pago, Long> {
     Page<Pago> findBySearch(@Param("search") String search, Pageable pageable);
 
     List<Pago> getPagoByUsuario_IdPublico(UUID usuarioIdPublico);
+
+    @Query("SELECT p FROM Pago p WHERE " +
+            "(:idCliente IS NULL OR p.usuario.idPublico = :idCliente) AND " +
+            "(:desde IS NULL OR p.fechaPago >= :desde) AND " +
+            "(:hasta IS NULL OR p.fechaPago <= :hasta)")
+    Page<Pago> buscarParaMcp(@Param("idCliente") UUID idCliente,
+                             @Param("desde") LocalDate desde,
+                             @Param("hasta") LocalDate hasta,
+                             Pageable pageable);
+
+    @Query("SELECT COALESCE(SUM(p.montoPagado), 0) FROM Pago p WHERE " +
+            "(:idCliente IS NULL OR p.usuario.idPublico = :idCliente) AND " +
+            "(:desde IS NULL OR p.fechaPago >= :desde) AND " +
+            "(:hasta IS NULL OR p.fechaPago <= :hasta)")
+    BigDecimal sumarParaMcp(@Param("idCliente") UUID idCliente,
+                             @Param("desde") LocalDate desde,
+                             @Param("hasta") LocalDate hasta);
 }

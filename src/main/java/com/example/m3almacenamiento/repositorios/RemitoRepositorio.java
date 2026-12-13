@@ -22,4 +22,11 @@ public interface RemitoRepositorio extends JpaRepository<Remito, Long> {
     void deleteByUsuario(Usuario usuario);
 
     Optional<Remito> findByIdPublico(UUID id);
+
+    @Query("SELECT r FROM Remito r WHERE " +
+            "(:idCliente IS NULL OR r.usuario.idPublico = :idCliente) AND " +
+            "(:periodo IS NULL OR LOWER(r.periodo) = LOWER(:periodo))")
+    Page<Remito> buscarParaMcp(@Param("idCliente") UUID idCliente,
+                               @Param("periodo") String periodo,
+                               Pageable pageable);
 }

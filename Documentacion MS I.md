@@ -1,5 +1,7 @@
 # DOCUMENTO DE ESPECIFICACIÓN DE REQUISITOS – API REST M3 ALMACENAMIENTO SYSTEM
 
+> **Documento histórico.** Es la especificación original y ya no refleja del todo el sistema: los clientes (rol `USER`) no tienen acceso, la contraseña no se genera a partir del DNI y no existe el dashboard de usuario. La referencia vigente es `DOCUMENTACION_API.md`.
+
 ## Índice
 
 - [1. Introducción](#1-introduccion)

@@ -26,12 +26,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String PREFIX = "Bearer ";
 
+    // /mcp uses its own personal key (ClaveMcpFilter)
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return ClaveMcpFilter.ES_MCP.matches(request);
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authHeader=request.getHeader("Authorization");
 
-        System.out.println("JWT Filter ejecutado para: "+ request.getRequestURI());
-        System.out.println("Authorization Header: "+ authHeader);
 
         if( authHeader == null || !authHeader.startsWith(PREFIX)){
             filterChain.doFilter(request,response);
@@ -63,9 +67,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                 List.of(authority)
                         );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                System.out.println("Autenticando a: " + email + " con roles: " + authToken.getAuthorities());
-                System.out.println("Rol extraído del token: " + role);
-                System.out.println("Authorities establecidas: " + authToken.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }

@@ -1,5 +1,6 @@
 package com.example.m3almacenamiento.repositorios;
 
+import com.example.m3almacenamiento.modelo.enumerados.ESTADO_USUARIO;
 import com.example.m3almacenamiento.modelo.entidad.Baulera;
 import com.example.m3almacenamiento.modelo.entidad.Usuario;
 import org.springframework.data.domain.Page;
@@ -29,4 +30,16 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
     boolean existsByIdPublico(UUID idPublico);
 
     void deleteByIdPublico(UUID idPublico);
+
+    @Query("SELECT u FROM Usuario u WHERE " +
+            "(LOWER(u.nombreCompleto) LIKE LOWER(CONCAT('%', :texto, '%')) OR " +
+            "LOWER(u.email) LIKE LOWER(CONCAT('%', :texto, '%')) OR " +
+            "u.dni LIKE CONCAT('%', :texto, '%') OR " +
+            "u.telefono LIKE CONCAT('%', :texto, '%')) AND " +
+            "(:soloConDeuda = false OR u.deudaAcumulada > 0) AND " +
+            "(:estado IS NULL OR u.estado = :estado)")
+    Page<Usuario> buscarParaMcp(@Param("texto") String texto,
+                                @Param("soloConDeuda") boolean soloConDeuda,
+                                @Param("estado") ESTADO_USUARIO estado,
+                                Pageable pageable);
 }

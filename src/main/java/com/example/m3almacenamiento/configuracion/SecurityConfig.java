@@ -27,6 +27,7 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
+    private final ClaveMcpFilter claveMcpFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -35,6 +36,7 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(claveMcpFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth-> auth
                         // Clients (rol USER) are only records: the system is just for admins
                         .requestMatchers("/auth/login", "/auth/validate", "/error").permitAll()
@@ -48,7 +50,10 @@ public class SecurityConfig {
                                 "/users/admin/**",
                                 "/logs/admin/**",
                                 "/pagos/**",
-                                "/remitos/**"
+                                "/remitos/**",
+                                "/mcp-claves/admin/**",
+                                // Claude connector: authenticated by ClaveMcpFilter, not by JWT
+                                ClaveMcpFilter.RUTA
                         ).hasRole("ADMIN")
                         .anyRequest().denyAll()
                 );
