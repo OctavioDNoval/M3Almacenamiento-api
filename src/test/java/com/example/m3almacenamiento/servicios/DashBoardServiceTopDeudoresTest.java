@@ -3,6 +3,8 @@ package com.example.m3almacenamiento.servicios;
 import com.example.m3almacenamiento.modelo.DTO.response.DashBoardResponse;
 import com.example.m3almacenamiento.modelo.entidad.Baulera;
 import com.example.m3almacenamiento.modelo.entidad.Usuario;
+import com.example.m3almacenamiento.modelo.enumerados.ESTADO_USUARIO;
+import com.example.m3almacenamiento.modelo.enumerados.ROL;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -71,6 +73,18 @@ class DashBoardServiceTopDeudoresTest {
 
         assertThat(top).extracting(DashBoardResponse.UsuarioConMayorDeuda::getCantidadBauleras)
                 .containsExactly(2L, 1L);
+    }
+
+    @Test
+    void losUsuariosDelPanelNoCuentanComoClientes() {
+        Usuario admin = usuario("Admin", "0");
+        admin.setRol(ROL.ADMIN);
+        Usuario baja = usuario("Beto", "0");
+        baja.setEstado(ESTADO_USUARIO.inactivo);
+        List<Usuario> usuarios = List.of(usuario("Ana", "0"), baja, admin);
+
+        assertThat(service.contarClientes(usuarios, ESTADO_USUARIO.activo)).isEqualTo(1);
+        assertThat(service.contarClientes(usuarios, ESTADO_USUARIO.inactivo)).isEqualTo(1);
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.example.m3almacenamiento.modelo.entidad.Baulera;
 import com.example.m3almacenamiento.modelo.entidad.Usuario;
 import com.example.m3almacenamiento.modelo.enumerados.ESTADO_BAULERA;
 import com.example.m3almacenamiento.modelo.enumerados.ESTADO_USUARIO;
+import com.example.m3almacenamiento.modelo.enumerados.ROL;
 import com.example.m3almacenamiento.repositorios.BauleraRepositorio;
 import com.example.m3almacenamiento.repositorios.UsuarioRepositorio;
 import lombok.Data;
@@ -110,8 +111,8 @@ public class DashBoardService {
 
     private EstadisticasUsuariosCalculadas calcularEstadisticasUsuarios(List<Usuario> usuarios, List<Baulera> bauleras){
         long total = usuarios.size();
-        long activos = contarUsuariosActivos(usuarios);
-        long inactivos = total - activos;
+        long activos = contarClientes(usuarios, ESTADO_USUARIO.activo);
+        long inactivos = contarClientes(usuarios, ESTADO_USUARIO.inactivo);
         long conDeuda = contarUsuariosConDeuda(usuarios);
         BigDecimal deudaTotal = calcularDeudaTotal(usuarios);
         DashBoardResponse.UsuarioConMayorDeuda usuarioConMayorDeuda =
@@ -214,9 +215,10 @@ public class DashBoardService {
                 .build();
     }
 
-    private long contarUsuariosActivos(List<Usuario> usuarios){
+    /** Solo clientes: los ADMIN y SEMIADMIN también están en la tabla usuarios, pero no se cuentan. */
+    long contarClientes(List<Usuario> usuarios, ESTADO_USUARIO estado){
         return usuarios.stream()
-                .filter(u-> u.getEstado() == ESTADO_USUARIO.activo)
+                .filter(u -> u.getRol() == ROL.USER && u.getEstado() == estado)
                 .count();
     }
 
